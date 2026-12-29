@@ -12,7 +12,28 @@ I set it up with 8 recordings and then tried it on 12 others. There it found 6 o
 
 Four of the nine had real malware on them, and it found two of those. The other five are copies of malware’s traffic, made in a lab. One of the 12 recordings also helped me fix a rule, so take 6 of 9 as a first number, not as a promise.
 
-Not every timer is malware. In a lab network with 14 computers, it raised 178 alarms in one day, and only two were the ones I was looking for.
+Not every timer is malware. In a lab network with 14 computers, it raised 178 alarms in one day, and only two were the ones I was looking for. So the list starts with servers that only one computer calls. That moved one of the two from place 72 to place 6. The other one hides in DNS traffic, and comes first in the second part of the list, for ports that often run on a timer.
+
+These are the 12 recordings:
+
+| Recording | Hours | Calling home | Found | Other alarms |
+|---|---:|---:|---:|---:|
+| **Real malware** | | | | |
+| Torii (IoT-23, 21-1) | 23.9 | 1 | 1 | 3 |
+| Muhstik (IoT-23, 3-1) | 36.1 | 1 | 0 | 22 |
+| A trojan (IoT-23, 42-1) | 8.4 | 1 | 0 | 2 |
+| Remcos (CTU-SME-11) | 0.1 | 1 | 1 | 0 |
+| **Copies of its traffic, made in a lab** | | | | |
+| Taidoor (Active Countermeasures) | 24 | 1 | 1 | 2 |
+| Numinon (Active Countermeasures) | 24 | 1 | 1 | 1 |
+| ZetaSwitch (Active Countermeasures) | 24 | 1 | 0 | 1 |
+| A network with 14 computers (test data of RITA) | 24 | 2 | 2 | 176 |
+| **Ordinary devices** | | | | |
+| A smart speaker (IoT-23) | 5.5 | 0 | | 3 |
+| A smart door lock (IoT-23) | 1.4 | 0 | | 0 |
+| A Windows 7 computer (CTU-SME-11) | 24 | 0 | | 0 |
+| **Nobody has marked what’s in it** | | | | |
+| 21 minutes of a hacking competition (WRCCDC 2018), a million connections, with `--local` | 0.4 | | | 3,196 |
 
 ## Try it
 
@@ -75,3 +96,7 @@ GitHub runs them after every change, on Python 3.8 and 3.15.
 ## Where the recordings come from
 
 `example.csv` is made from the [IoT-23](https://www.stratosphereips.org/datasets-iot23) and CTU-SME-11 data sets of the Stratosphere Laboratory, Czech Technical University in Prague ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). I cut out an hour for each computer and replaced the addresses.
+
+## License
+
+[MIT](LICENSE) for the code. `example.csv` stays under CC BY 4.0, like the recordings it’s made from.
