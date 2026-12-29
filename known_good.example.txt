@@ -1,0 +1,6 @@
+# Destinations I already checked and trust. One per line: address, port, note.
+# The tool still lists them, in the second table, with the note.
+# These three lines are examples. Put your own addresses here.
+17.253.0.1,123,vendor time server
+10.0.0.5,,our patch server
+192.0.2.10,443,backup service
