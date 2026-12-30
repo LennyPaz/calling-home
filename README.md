@@ -1,10 +1,10 @@
-# Which computer is calling home?
+# Looking for malware that calls home on a timer
 
 Malware often calls the attacker’s server on a timer. Security teams call that beaconing. This tool reads the log of a network and lists the computers that seem to call a server on a timer. It can’t tell malware from ordinary software, so a person still has to look at each one.
 
 **[Can you spot it? Try it on LennyPaz.com](https://LennyPaz.com/work/calling-home/)**
 
-[![A metronome with a green network cable plugged into its side. On the sheet under it, one computer calls every 80 seconds.](docs/calling-home.jpg)](https://LennyPaz.com/work/calling-home/)
+[![A printed log with a row of strokes for each of four PCs. In the third row they’re all 80 seconds apart, and it’s circled in red pencil.](docs/calling-home.jpg)](https://LennyPaz.com/work/calling-home/)
 
 ## What it found, and what it missed
 
