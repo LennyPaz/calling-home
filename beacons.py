@@ -282,7 +282,7 @@ def print_list(title, results):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="List computers that call the same address on a timer.")
     parser.add_argument("log", help="a Zeek conn.log (tab separated or JSON) or a CSV, also as .gz")
-    parser.add_argument("--all", action="store_true", help="also list what got too few points for an alarm")
+    parser.add_argument("--all", action="store_true", help="also list what got too few points for an alert")
     parser.add_argument("--local", action="store_true", help="include addresses that aren't on the internet")
     parser.add_argument("--known", metavar="FILE", help="addresses you know: destination,port,note")
     parser.add_argument("--json", action="store_true", help="print JSON instead")
@@ -311,7 +311,7 @@ def main(argv=None):
     print_list("On a timer", [r for r in alerts if not r["known"]])
     print_list("On a timer, but a known port or server", [r for r in alerts if r["known"]])
     if args.all:
-        print_list("Too few points for an alarm", [r for r in results if not r["alert"]])
+        print_list("Too few points for an alert", [r for r in results if not r["alert"]])
 
 
 if __name__ == "__main__":

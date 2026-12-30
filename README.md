@@ -8,15 +8,15 @@ Malware often calls the attacker’s server on a timer. Security teams call that
 
 ## What it found, and what it missed
 
-I set it up with 8 recordings and then tried it on 12 others. There it found 6 of 9 computers that were calling home. The three it missed called only a few times, or waited a different time before every call.
+I set it up with 8 recordings and then tested it twice, on 34 others. It found 9 of 13 computers that were calling home. The four it missed called only a few times, or at uneven times.
 
-Four of the nine had real malware on them, and it found two of those. The other five are copies of malware’s traffic, made in a lab. One of the 12 recordings also helped me fix a rule, so take 6 of 9 as a first number, not as a promise.
+Eight of the 13 had real malware on them, and it found five of those. The other five are copies of malware’s traffic, made in a lab. One of the 34 recordings also helped me fix a rule, so take 9 of 13 as a first number, not as a promise.
 
-Not every timer is malware. In a lab network with 14 computers, it raised 178 alarms in one day, and only two were the ones I was looking for. So the list starts with servers that only one computer calls. That moved one of the two from place 72 to place 6. The other one hides in DNS traffic, and comes first in the second part of the list, for ports that often run on a timer.
+Not every timer is malware. In a recording of a lab network, it raised 178 alerts in one day, and only two were the ones I was looking for. So the list starts with servers that only one computer calls. That moved one of the two from place 72 to place 6. The other one hides in DNS traffic, and comes first in the second part of the list, for ports that often run on a timer.
 
-These are the 12 recordings:
+### The first test: 12 recordings
 
-| Recording | Hours | Calling home | Found | Other alarms |
+| Recording | Hours | Calling home | Found | Other alerts |
 |---|---:|---:|---:|---:|
 | **Real malware** | | | | |
 | Torii (IoT-23, 21-1) | 23.9 | 1 | 1 | 3 |
@@ -27,13 +27,32 @@ These are the 12 recordings:
 | Taidoor (Active Countermeasures) | 24 | 1 | 1 | 2 |
 | Numinon (Active Countermeasures) | 24 | 1 | 1 | 1 |
 | ZetaSwitch (Active Countermeasures) | 24 | 1 | 0 | 1 |
-| A network with 14 computers (test data of RITA) | 24 | 2 | 2 | 176 |
+| A lab network (test data of RITA) | 24 | 2 | 2 | 176 |
 | **Ordinary devices** | | | | |
 | A smart speaker (IoT-23) | 5.5 | 0 | | 3 |
 | A smart door lock (IoT-23) | 1.4 | 0 | | 0 |
 | A Windows 7 computer (CTU-SME-11) | 24 | 0 | | 0 |
 | **Nobody has marked what’s in it** | | | | |
 | 21 minutes of a hacking competition (WRCCDC 2018), a million connections, with `--local` | 0.4 | | | 3,196 |
+
+### The second test: 22 recordings
+
+The rules for counting were set before this test, and nothing was changed in the tool. The recordings are the [security data sets for testing](https://github.com/stratosphereips/security-datasets-for-testing) of the Stratosphere Laboratory, where the authors marked which calls went to the attackers.
+
+| Recording | Hours | Calling home | Found | Other alerts |
+|---|---:|---:|---:|---:|
+| **Real malware** | | | | |
+| Dridex, five days | 24 each | 1 | 1, on every day | 0 |
+| Trickbot, five days | 24 each | 1 | 1, on every day | 21 a day |
+| Cridex, five days | 24 each | 1 | 0 | 1 |
+| njRAT | 0.8 | 1 | 1 | 0 |
+| **Ordinary computers** | | | | |
+| Five days | 24 to 28 each | 0 | | 17 |
+| A day with BitTorrent | 24.7 | 0 | | 151 |
+
+- **Trickbot.** Most of the servers in its alerts never answered, or refused the call. What gave it away is that it kept trying, on a timer. The 21 other alerts are for other servers that the same computer called, and the authors mark everything it sends as malicious.
+- **Cridex** called its servers hundreds of times a day, but at uneven times.
+- **Calls from outside.** Some of the ordinary computers can be reached from the internet, and computers out there try them on a timer. These 45 alerts aren’t in the table, because the tool is meant for calls that go out.
 
 ## Try it
 
@@ -63,11 +82,11 @@ With a log of your own:
 python3 beacons.py conn.log
 ```
 
-It reads the `conn.log` of [Zeek](https://zeek.org/), a free program that records the connections it sees in a network. A CSV works, too, with the columns time, source, destination, port and bytes.
+It reads the `conn.log` of [Zeek](https://zeek.org/), a free program that records the connections it sees in a network. A CSV works, too, with the columns time, source, destination, port and bytes. The time can be in seconds, as in `example.csv`, or a date and time like 2026-12-30T14:05:00.
 
 You can add:
 
-- `--all` to see what got too few points for an alarm
+- `--all` to see what got too few points for an alert
 - `--local` to include addresses that aren’t on the internet
 - `--known known_good.example.txt` to list the servers you know separately, with your note
 - `--json` to get JSON
@@ -87,7 +106,7 @@ It sorts the calls by computer, server and port, and measures the pauses between
 
 If the pauses repeat in rounds of up to six calls, and there are at least ten rounds, it measures from round to round.
 
-From 75 points on, it raises an alarm. Servers that only one computer calls come first.
+From 75 points on, it raises an alert. Servers that only one computer calls come first.
 
 ## Tests
 
@@ -99,6 +118,8 @@ python3 -m unittest discover -s windows
 GitHub runs them after every change, on Python 3.8 and 3.15. It also runs the Windows part on a real Windows computer: it starts Sysmon, plants a timer, and checks that the report finds it.
 
 ## Where the recordings come from
+
+The tests use [IoT-23](https://www.stratosphereips.org/datasets-iot23), CTU-SME-11 and the security data sets for testing by the Stratosphere Laboratory, recordings by Active Countermeasures, the test data of [RITA](https://github.com/activecm/rita), and WRCCDC 2018. None of them is stored here.
 
 `example.csv` is made from the [IoT-23](https://www.stratosphereips.org/datasets-iot23) and CTU-SME-11 data sets of the Stratosphere Laboratory, Czech Technical University in Prague ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). I cut out an hour for each computer and replaced the addresses.
 
