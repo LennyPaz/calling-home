@@ -15,3 +15,44 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python3 -m unittest
+      - run: python3 -m unittest discover -s windows
+
+  windows:                     # the real thing, on a real Windows computer
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: powershell      # the old one that every Windows has
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m unittest
+      - run: python -m unittest discover -s windows
+      - name: Start Sysmon and the planted calls
+        run: .\windows\start.ps1 -Plant "lennypaz.github.io, lennypaz.com"
+      - name: The scheduled task really calls
+        run: |
+          Start-Sleep 20
+          Get-ScheduledTask -TaskName 'calling-home plant' | Get-ScheduledTaskInfo | Format-List
+          Get-Content windows\my-week\planted.csv
+      - name: Plant two timers, 150 times as fast, for four minutes
+        run: |
+          Stop-ScheduledTask -TaskName 'calling-home plant'
+          Start-Sleep 3
+          Remove-Item windows\my-week -Recurse
+          $plant = Start-Process python -ArgumentList 'windows\plant.py --faster 150 lennypaz.github.io lennypaz.com' -PassThru -NoNewWindow
+          Start-Sleep 240
+          python windows\report.py --check
+          Stop-Process $plant
+      - run: python windows\report.py
+      - run: python .github\check_report.py
+      - name: Stop everything
+        run: .\windows\stop.ps1
+      - name: Nothing is left
+        run: |
+          if (Get-Service 'Sysmon*' -ErrorAction SilentlyContinue) { throw 'Sysmon still runs' }
+          if (Get-ScheduledTask -TaskName 'calling-home plant' -ErrorAction SilentlyContinue) { throw 'the task is still there' }
+          if (Test-Path "$env:ProgramData\calling-home.json") { throw 'the note for stop.ps1 is still there' }
+          if (Get-Item "$env:SystemRoot\System32\winevt\Logs\*Sysmon*") { throw 'the file of the log is still there' }

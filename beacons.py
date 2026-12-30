@@ -190,7 +190,7 @@ def score_group(times, sizes, log_seconds):
     fit = sum(fits(s) for s in steps) / len(steps)
 
     # 3. Size: 1.0 when the typical connection sends the usual number of bytes, also when
-    #    that is none. No points if the log doesn't say how many.
+    #    that is none. If the log doesn't say how many, the other three parts share its points.
     if None in sizes:
         same_size = None
     else:
@@ -201,14 +201,17 @@ def score_group(times, sizes, log_seconds):
     lasting = min(1.0, seconds / log_seconds) if log_seconds else 0.0
 
     score = 100 * (W_EVEN * even + W_FIT * fit + W_SIZE * (same_size or 0) + W_LONG * lasting)
+    if same_size is None:
+        score /= 1 - W_SIZE
     return {"connections": len(times), "cycle": cycle, "every_seconds": round(usual, 3),
             "lasts_seconds": round(seconds), "score": round(score), "evenness": round(even, 2),
             "fit": round(fit, 2), "same_size": None if same_size is None else round(same_size, 2),
             "lasting": round(lasting, 2), "sizes": say_sizes(sizes, same_size)}
 
 
-def find_beacons(rows, include_local=False, known=None):
-    """Group the rows by (computer, destination, port) and score every group."""
+def find_beacons(rows, include_local=False, known=None, caller="computer"):
+    """Group the rows by (computer, destination, port) and score every group.
+    caller: what the sources in the log are. On one Windows PC they are programs."""
     known = known or {}
     groups = defaultdict(lambda: ([], []))
     callers = defaultdict(set)              # destination -> computers that talk to it
@@ -230,7 +233,7 @@ def find_beacons(rows, include_local=False, known=None):
             or KNOWN_PORTS.get(port, "")
         result.update(computer=source, destination=destination, port=port, known=note,
                       computers=len(callers[destination]), alert=result["score"] >= ALERT_SCORE)
-        result["why"] = why(result)
+        result["why"] = why(result, caller)
         results.append(result)
     # Rare destinations first: an address only one computer calls is more
     # interesting than one that every computer calls. Then best score first.
@@ -259,11 +262,11 @@ def say_sizes(sizes, same_size):
     return "similar sizes" if same_size >= 0.9 else "sizes vary"
 
 
-def why(r):
+def why(r, caller="computer"):
     """Say in plain words where the score comes from."""
     what = "gap" if r["cycle"] == 1 else "round"
     calls = f"{r['connections']} connections" + (f" in rounds of {r['cycle']}" if r["cycle"] > 1 else "")
-    who = "Only this computer calls it." if r["computers"] == 1 else f"{r['computers']} computers call it."
+    who = f"Only this {caller} calls it." if r["computers"] == 1 else f"{r['computers']} {caller}s call it."
     known = f" Known: {r['known']}." if r["known"] else ""
     return (f"{calls}, usual {what} {say_time(r['every_seconds'])} ({r['fit']:.0%} of the {what}s fit). "
             f"{r['sizes'].capitalize()}. Seen for {say_time(r['lasts_seconds'])}. {who}{known}")

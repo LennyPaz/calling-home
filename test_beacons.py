@@ -79,10 +79,18 @@ class Scoring(unittest.TestCase):
         fits = [beacons.find_beacons(rows_from_gaps(gaps, start=start))[0]["fit"] for start in (0, 1500000000)]
         self.assertEqual(fits, [1.0, 1.0])
 
-    def test_no_points_for_a_size_the_log_does_not_know(self):
+    def test_without_sizes_the_other_parts_share_the_points(self):
         result = beacons.find_beacons(rows_from_gaps([60] * 20, size=None))[0]
         self.assertIsNone(result["same_size"])
-        self.assertEqual(result["score"], 85)
+        self.assertEqual(result["score"], 100)
+        half = beacons.find_beacons(pad(rows_from_gaps([60] * 20, size=None), 2400))[0]
+        self.assertEqual(half["score"], 91)              # (35 + 35 + 7.5) of 85
+
+    def test_random_traffic_without_sizes_is_not_an_alert(self):
+        rng = random.Random(3)
+        for _ in range(50):
+            gaps = [rng.expovariate(1 / 300) for _ in range(100)]
+            self.assertFalse(beacons.find_beacons(rows_from_gaps(gaps, size=None))[0]["alert"])
 
     def test_too_few_connections_are_ignored(self):
         self.assertEqual(beacons.find_beacons(rows_from_gaps([300] * 8)), [])

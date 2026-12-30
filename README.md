@@ -72,13 +72,17 @@ You can add:
 - `--known known_good.example.txt` to list the servers you know separately, with your note
 - `--json` to get JSON
 
+## On your own Windows PC
+
+[What does my own PC call on a timer?](windows/README.md) uses Microsoft’s Sysmon for a week and lists the programs that call a server on a timer. You then look up each one.
+
 ## How it gives points
 
 It sorts the calls by computer, server and port, and measures the pauses between them. Each group needs at least 10 calls over at least two minutes.
 
 - **Even pauses:** up to 35 points. How little do the pauses differ from the usual one? The usual one is the median, the pause in the middle, so one missed call hardly matters.
 - **Pauses that fit:** up to 35 points. How many are within 15 percent of the usual pause, or of two, three or more times that? Missed calls leave pauses like those.
-- **Similar sizes:** up to 15 points. How little does the amount of data differ? If Zeek gives no size, as for most calls of a single packet, that counts as 0 bytes.
+- **Similar sizes:** up to 15 points. How little does the amount of data differ? If Zeek gives no size, as for most calls of a single packet, that counts as 0 bytes. If a log has no sizes at all, the other three share these points.
 - **Time:** up to 15 points. How much of the whole log do the calls cover?
 
 If the pauses repeat in rounds of up to six calls, and there are at least ten rounds, it measures from round to round.
@@ -89,9 +93,10 @@ From 75 points on, it raises an alarm. Servers that only one computer calls come
 
 ```
 python3 -m unittest
+python3 -m unittest discover -s windows
 ```
 
-GitHub runs them after every change, on Python 3.8 and 3.15.
+GitHub runs them after every change, on Python 3.8 and 3.15. It also runs the Windows part on a real Windows computer: it starts Sysmon, plants a timer, and checks that the report finds it.
 
 ## Where the recordings come from
 

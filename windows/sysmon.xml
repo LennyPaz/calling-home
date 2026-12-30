@@ -1,0 +1,56 @@
+<!-- What Sysmon writes down for report.py: every connection to a server, every name that a program looks up,
+     and what a few programs were started with. An empty "exclude" means: everything. An empty "include": nothing. -->
+<Sysmon schemaversion="4.90">
+  <HashAlgorithms>sha256</HashAlgorithms>
+  <CheckRevocation>False</CheckRevocation>
+  <EventFiltering>
+    <!-- 3: a program connects to a server. Not the PC talking to itself. -->
+    <RuleGroup groupRelation="or">
+      <NetworkConnect onmatch="exclude">
+        <Initiated condition="is">false</Initiated>
+        <DestinationIp condition="begin with">127.</DestinationIp>
+        <DestinationIp condition="is">::1</DestinationIp>
+        <DestinationIp condition="is">0:0:0:0:0:0:0:1</DestinationIp>
+      </NetworkConnect>
+    </RuleGroup>
+    <!-- 22: a program asks for the address of a server. That gives the addresses their names. -->
+    <DnsQuery onmatch="exclude" />
+    <!-- 1: a program starts. Only the ones that run something else, to know what: a Windows service, a script. -->
+    <RuleGroup groupRelation="or">
+      <ProcessCreate onmatch="include">
+        <Image condition="image">svchost.exe</Image>
+        <Image condition="image">rundll32.exe</Image>
+        <Image condition="image">regsvr32.exe</Image>
+        <Image condition="contains">\python</Image>      <!-- also python3.14.exe -->
+        <Image condition="image">powershell.exe</Image>
+        <Image condition="image">pwsh.exe</Image>
+        <Image condition="image">wscript.exe</Image>
+        <Image condition="image">cscript.exe</Image>
+        <Image condition="image">mshta.exe</Image>
+        <Image condition="image">node.exe</Image>
+        <Image condition="image">java.exe</Image>
+        <Image condition="image">javaw.exe</Image>
+      </ProcessCreate>
+    </RuleGroup>
+    <!-- Everything else stays off. -->
+    <FileCreateTime onmatch="include" />
+    <ProcessTerminate onmatch="include" />
+    <DriverLoad onmatch="include" />
+    <ImageLoad onmatch="include" />
+    <CreateRemoteThread onmatch="include" />
+    <RawAccessRead onmatch="include" />
+    <ProcessAccess onmatch="include" />
+    <FileCreate onmatch="include" />
+    <RegistryEvent onmatch="include" />
+    <FileCreateStreamHash onmatch="include" />
+    <PipeEvent onmatch="include" />
+    <WmiEvent onmatch="include" />
+    <FileDelete onmatch="include" />
+    <ClipboardChange onmatch="include" />
+    <ProcessTampering onmatch="include" />
+    <FileDeleteDetected onmatch="include" />
+    <FileBlockExecutable onmatch="include" />
+    <FileBlockShredding onmatch="include" />
+    <FileExecutableDetected onmatch="include" />
+  </EventFiltering>
+</Sysmon>

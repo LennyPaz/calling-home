@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="content-security-policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>What does this PC call on a timer?</title>
+<style>
+:root{color-scheme:light dark;--ink:#101b33;--ink-2:#4a5672;--paper:#fff;--quiet:#eef3fe;--line:#c9d5ee;--link:#1f5fe0;--blue:#2a6cf0;--good:#12794a;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--ink:#f2f5fb;--ink-2:#aab6d0;--paper:#14161c;--quiet:#1d2230;--line:#38425a;--link:#9dbdff;--good:#5bd49a;--bad:#ff9a91}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:1.0625rem/1.5 "Segoe UI",system-ui,sans-serif}
+header{background:#101b33;color:#fff;padding:28px 0 24px}
+.wrap{width:min(100% - 40px,60rem);margin-inline:auto}
+h1{margin:0 0 8px;font-size:clamp(1.75rem,4.5vw,2.5rem);line-height:1.12}
+h2{margin:36px 0 4px;font-size:1.5rem;line-height:1.2}
+h3{margin:0;font-size:1.1875rem;line-height:1.3;overflow-wrap:anywhere}
+p{margin:0 0 10px;max-width:42rem}
+header p{color:#dbe5fb;margin:0}
+a{color:var(--link);text-underline-offset:.2em}
+.small{color:var(--ink-2);font-size:.9375rem}
+details{margin:20px 0 0;max-width:42rem}
+summary{cursor:pointer;font-weight:600;padding:8px 0}
+.card{border-top:1px solid var(--line);padding:20px 0 22px}
+.card h3 b{display:inline-grid;place-items:center;min-width:1.75em;height:1.75em;margin-right:.35em;border-radius:99px;background:var(--quiet);font-size:.9375rem;vertical-align:.08em}
+.card h3 span{font-weight:400;color:var(--ink-2)}
+.tag{display:inline-block;margin-left:.4em;padding:.05em .55em;border-radius:99px;background:var(--blue);color:#fff;font-size:.8125rem;font-weight:600;vertical-align:.12em}
+.rhythm{margin:4px 0 8px}
+svg{display:block;width:100%;height:42px;background:var(--quiet);border-radius:6px}
+svg path{stroke:var(--blue);stroke-width:2;vector-effect:non-scaling-stroke}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 16px;margin:12px 0;font-size:.9375rem}
+.facts dt{color:var(--ink-2)}.facts dd{margin:0;overflow-wrap:anywhere}
+.links{display:flex;flex-wrap:wrap;gap:2px 18px;margin:0 0 12px;padding:0;list-style:none;font-size:.9375rem}
+.links a{display:inline-block;padding:5px 0}
+.notes{display:grid;gap:10px 20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,17.5rem),1fr));align-items:end}
+label{display:block;font-size:.9375rem;font-weight:600}
+.notes input[type=text]{display:block;width:100%;margin-top:3px;padding:9px 10px;border:1px solid var(--ink-2);border-radius:6px;background:var(--paper);color:var(--ink);font:inherit;font-weight:400}
+fieldset{display:flex;flex-wrap:wrap;gap:4px 14px;margin:0;padding:0;border:0}
+legend{padding:0;font-size:.9375rem;font-weight:600}
+fieldset label{display:flex;gap:6px;align-items:center;min-height:36px;font-weight:400;white-space:nowrap}
+input[type=radio]{width:18px;height:18px;margin:0;accent-color:var(--blue)}
+.bar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:20px 0 0;padding:12px 0;background:var(--paper);border-bottom:1px solid var(--line)}
+@media (min-width:52rem){.bar{position:sticky;top:0;z-index:1}}
+#words:empty{display:none}
+#words{margin-top:12px}
+#list{padding-bottom:60px}
+.card,h2{scroll-margin-top:84px}
+button{padding:8px 16px;border:2px solid var(--blue);border-radius:6px;background:var(--blue);color:#fff;font-family:inherit;font-size:1rem;font-weight:600;line-height:1.3;cursor:pointer}
+button.plain{background:none;color:var(--ink);border-color:var(--ink)}
+:is(a,button,input,summary):focus-visible{outline:3px solid #f0a92a;outline-offset:2px}
+.planted{margin:14px 0 0;padding:16px 20px;border-radius:8px;background:var(--quiet)}
+.planted h2{margin:0 0 6px;font-size:1.1875rem}.planted ul{margin:0;padding-left:1.2em}
+.yes{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>What does this PC call on a timer?</h1><p id="so"></p></div></header>
+<main class="wrap">
+<p style="margin-top:20px"><b>This page is only for you.</b> It names the servers your programs call, so it says a lot about you. It’s a file on this PC, and it sends nothing. “Copy the numbers” has no names in it.</p>
+<p>Your notes are only on this page until you press “Save my notes”. “Open my notes” brings them back.</p>
+<div id="planted"></div>
+<details><summary>What to ask about each one</summary>
+<ol>
+<li>Who made the program, and is the file signed? A name you’ve never heard of is worth a search.</li>
+<li>Whose server is it? It should belong to the maker, or to a company the maker uses.</li>
+<li>Does the rhythm fit what the program does? A chat app asks often, an updater a few times a day.</li>
+<li>Since when? If it started in the middle of the week, what did you install that day?</li>
+</ol>
+<p>“I don’t know” is an answer, too. Write down what you’d look at next.</p>
+</details>
+<div class="bar"><b id="done"></b><button type="button" id="save">Save my notes</button><button type="button" id="open" class="plain">Open my notes</button><button type="button" id="numbers" class="plain">Copy the numbers</button><input type="file" id="file" accept=".csv" hidden><span class="small" id="said" role="status"></span></div>
+<p class="small" id="words"></p>
+<div id="list"></div>
+</main>
+<script type="application/json" id="data">null/*the report*/</script>
+<script>
+const report = JSON.parse(document.getElementById('data').textContent);
+const $ = (id) => document.getElementById(id);
+const el = (tag, more = {}, ...inside) => { const e = Object.assign(document.createElement(tag), more); e.append(...inside); return e; };
+const count = (n, one, many = `${one}s`) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
+const day = (t) => new Date(t * 1000).toLocaleString('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+const long = (s) => s < 90 ? `${Math.round(s)} seconds` : s < 5400 ? `${Math.round(s / 60)} minutes` : s < 172800 ? `${Math.round(s / 3600)} hours` : `${Math.round(s / 86400)} days`;
+const days = ((report.to - report.from) / 86400).toFixed(1);
+
+/* Your notes are only on this page until you save them. The browser's own storage loses them at times on a page that is a file. */
+const notes = {};
+let unsaved = false;
+const changed = () => { unsaved = true; $('said').textContent = 'Not saved yet.'; tally(); };
+const tally = () => { $('done').textContent = `${theirs.filter((c) => notes[id(c)]?.verdict).length} of ${theirs.length} looked up`; };
+addEventListener('beforeunload', (e) => unsaved && e.preventDefault());
+const id = (c) => `${c.program}|${c.server}|${c.port}`;
+const VERDICTS = ['Expected', 'Not sure', 'Suspicious'];
+
+const mine = report.cards.filter((c) => c.planted), theirs = report.cards.filter((c) => !c.planted);
+$('so').textContent = `${day(report.from)} to ${day(report.to)}, ${days} days: ${count(report.connections, 'connection')} from ${count(report.programs, 'program')} to ${count(report.servers, 'server')}. On a timer: ${report.cards.length}.`;
+
+if (report.planted.length) {
+  const box = el('section', { className: 'planted' }, el('h2', { textContent: 'The test you planted' })), list = el('ul');
+  for (const p of report.planted) {
+    const how = `${p.server}, every ${p.every}${p.jitter ? `, up to ${p.jitter}% earlier or later` : ''}: `;
+    list.append(el('li', {}, how, p.place ? el('span', { className: 'yes', textContent: `found, in place ${p.place}` }) : el('span', { className: 'no', textContent: 'missed' }), ` with ${p.points} points. Sysmon saw ${p.seen.toLocaleString('en-US')} of ${count(p.calls, 'call')}.`));
+  }
+  box.append(list); $('planted').append(box);
+}
+
+const GROUPS = [['No valid signature, or the file is gone', 'Start here. Many harmless tools aren’t signed, but a lot of malware isn’t, either.'],
+  ['Signed, in a folder that needs no administrator', 'Many ordinary apps live there, and so can malware.'],
+  ['Signed, in Program Files or Windows', 'Only an administrator can put a program there.']];
+
+function card(c, n) {
+  const note = notes[id(c)] ??= {}, box = el('article', { className: 'card' });
+  const title = el('h3', {}, el('b', { textContent: n }), c.program, el('span', { textContent: ' calls ' }), c.server);
+  if (c.planted) title.append(el('span', { className: 'tag', textContent: 'planted' }));
+  if (c.note) title.append(el('span', { className: 'tag', textContent: c.note }));
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  svg.setAttribute('viewBox', '0 0 1000 42'); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', `The calls in ${long(c.stretch)}`);
+  path.setAttribute('d', c.strokes.map((x) => `M${(x * 1000).toFixed(1)} 8v26`).join('')); svg.append(path);
+  const signed = { Valid: c.signature.by || 'yes', NotSigned: 'nobody', undefined: 'not checked', '': c.file.includes('\\') ? 'not known, because the file isn’t there any more' : 'not known, because Sysmon couldn’t tell which program it was' }[c.signature.status] ?? `${c.signature.by || 'somebody'}, but Windows says ${c.signature.status}`;
+  const facts = el('dl', { className: 'facts' });
+  for (const [what, value] of [['File', c.file], ['Signed by', signed], ['Runs as', c.user], ['Address', c.addresses.join(', ') + (c.addresses.length > 3 ? ' …' : '') + `, port ${c.port}`],
+    ['DNS', c.named ? 'this program asked for that name' : c.server === c.addresses[0] ? 'no name found' : 'the name comes from the address, the program didn’t ask for it'], ['Seen', `${day(c.first)} to ${day(c.last)}`]]) if (value) facts.append(el('dt', { textContent: what }), el('dd', { textContent: value }));
+  const links = el('ul', { className: 'links' }), isName = c.server !== c.addresses[0];
+  for (const [what, at] of [isName && ['Server on VirusTotal', `https://www.virustotal.com/gui/domain/${encodeURIComponent(c.server)}`], ['Who owns the address', `https://search.arin.net/rdap/?query=${encodeURIComponent(c.addresses[0])}`],
+    c.signature.hash && ['File on VirusTotal', `https://www.virustotal.com/gui/file/${c.signature.hash}`], ['Search the web', `https://www.google.com/search?q=${encodeURIComponent(`"${c.server}" ${c.program.split(' ')[0]}`)}`]].filter(Boolean))
+    links.append(el('li', {}, el('a', { href: at, textContent: what, target: '_blank', rel: 'noopener noreferrer' })));
+  const field = (label, name) => { const input = el('input', { type: 'text', value: note[name] ?? '', autocomplete: 'off' }); input.oninput = () => { note[name] = input.value; changed(); }; return el('label', {}, label, input); };
+  const verdict = el('fieldset', {}, el('legend', { textContent: 'Your verdict' }));
+  for (const v of VERDICTS) { const radio = el('input', { type: 'radio', name: `v${n}`, checked: note.verdict === v }); radio.onchange = () => { note.verdict = v; changed(); }; verdict.append(el('label', {}, radio, v)); }
+  box.append(title, el('p', { className: 'rhythm', textContent: `${c.rounds > 1 ? `${c.rounds} calls every` : 'Every'} ${c.every}. ${count(c.calls, 'call')} so far, ${c.points} points.${c.programs > 1 ? ` ${c.programs} programs call this server.` : ''}` }), svg,
+    el('p', { className: 'small', textContent: `${long(c.stretch)[0].toUpperCase()}${long(c.stretch).slice(1)}. Every stroke is a call.` }), facts, el('div', { className: 'small', textContent: 'Look it up:' }), links, el('div', { className: 'notes' }, field('What is it?', 'what'), field('How do you know?', 'how'), verdict));
+  return box;
+}
+
+const checked = report.cards.some((c) => c.signature.status);
+function draw() {
+  $('list').replaceChildren(...report.cards.flatMap((c, i, all) => {
+    const [title, words] = GROUPS[c.group], first = checked && c.group !== all[i - 1]?.group;
+    return [...first ? [el('h2', { textContent: title }), el('p', { className: 'small', textContent: words })] : [], card(c, i + 1)];
+  }));
+  if (!report.cards.length) $('list').append(el('p', { textContent: 'Nothing on this PC calls a server on a timer so far.' }));
+  tally();
+}
+draw();
+
+$('save').onclick = () => {
+  const cell = (v) => `"${String(v ?? '').replace(/^[=+\-@\t]/, "'$&").replaceAll('"', '""')}"`;
+  const lines = [['place', 'program', 'server', 'port', 'every', 'calls', 'points', 'signed by', 'what is it', 'how do you know', 'verdict'],
+    ...report.cards.map((c, i) => { const m = notes[id(c)] ?? {}; return [i + 1, c.program, c.server, c.port, c.every, c.calls, c.points, c.signature.by ?? '', m.what, m.how, c.planted ? 'planted' : m.verdict]; })];
+  const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + lines.map((l) => l.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })), download: 'my-notes.csv' });
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); unsaved = false; $('said').textContent = 'Saved in your downloads.';
+};
+$('open').onclick = () => $('file').click();
+$('file').onchange = async () => {
+  const [file] = $('file').files;
+  if (!file || (unsaved && !confirm('Your new notes aren’t saved yet. Open the file anyway?'))) return;
+  const [names, ...rows] = read((await file.text()).replace(/^\ufeff/, ''));
+  $('file').value = '';
+  if (!names.includes('verdict')) { $('said').textContent = 'That isn’t a file with notes from this page.'; return; }
+  let filled = 0;
+  for (const row of rows) {
+    const cell = (name) => (row[names.indexOf(name)] ?? '').replace(/^'(?=[=+\-@\t])/, '');
+    const c = theirs.find((c) => id(c) === `${cell('program')}|${cell('server')}|${cell('port')}`);
+    if (!c) continue;
+    const note = notes[id(c)] = { what: cell('what is it'), how: cell('how do you know'), verdict: VERDICTS.find((v) => v === cell('verdict')) };
+    filled += Boolean(note.what || note.how || note.verdict);
+  }
+  unsaved = false; draw(); $('said').textContent = `Opened: notes on ${filled} of ${theirs.length}.`;
+};
+/* A file with commas between the cells, line by line: "a","b ""c""" is a and b "c". */
+function read(text) {
+  const rows = [[]];
+  for (const [, quoted, plain, end] of text.matchAll(/(?:"((?:[^"]|"")*)"|([^",\r\n]*))(,|\r?\n|$)/g)) {
+    rows.at(-1).push(quoted?.replaceAll('""', '"') ?? plain);
+    if (end !== ',') rows.push([]);
+  }
+  return rows;
+}
+$('numbers').onclick = async () => {
+  const found = report.planted.filter((p) => p.place), said = (v) => theirs.filter((c) => notes[id(c)]?.verdict === v).length, open = theirs.filter((c) => !notes[id(c)]?.verdict).length;
+  const words = `${days} days on one Windows PC: ${count(report.connections, 'connection')} from ${count(report.programs, 'program')} to ${count(report.servers, 'server')}. ${report.cards.length} on a timer.`
+    + (report.planted.length ? ` I planted ${report.planted.length}, and it found ${found.length}${found.length ? ` (${found.map((p) => `every ${p.every}${p.jitter ? `, ${p.jitter}% off` : ''}: place ${p.place}`).join('; ')})` : ''}.` : '')
+    + ` The other ${theirs.length}: ${said('Expected')} expected, ${said('Not sure')} not sure, ${said('Suspicious')} suspicious${open ? `, ${open} still to look up` : ''}.`;
+  let ok = true;
+  try { await navigator.clipboard.writeText(words); } catch { ok = false; }
+  $('words').textContent = words;
+  $('said').textContent = ok ? 'Copied.' : 'Copying didn’t work. The text is above the list.';
+};
+tally();
+</script>
+</body>
+</html>
