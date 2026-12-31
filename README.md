@@ -12,17 +12,17 @@ I set it up with 8 recordings and then tested it on 47 others. [RITA](https://gi
 
 | | This tool | RITA |
 |---|---:|---:|
-| 34 recordings, mostly of a single computer: found | 9 of 13 | 10 of 13 |
-| Only those with real malware | 5 of 8 | 5 of 8 |
-| Only those that a lab imitated | 4 of 5 | 5 of 5 |
-| 13 recordings of a whole university network: found | 5 of 13 | 8 of 13 |
-| Alerts in the first 34 | 383 | 1,156 |
+| Real malware, in 34 small recordings: found | 5 of 8 | 5 of 8 |
+| Malware that a lab imitated, in the same ones: found | 4 of 5 | 5 of 5 |
+| Real malware, in 13 recordings of a university network: found | 5 of 13 | 8 of 13 |
+| **Together** | **14 of 26** | **18 of 26** |
+| Alerts in the small recordings, without the hacking competition | 383 | 1,156 |
 | Alerts on the university network | 3,818 | 62,826 |
 
 - **It only sees timers.** Some malware called just a few times, or at uneven times. Some kept one connection open the whole time. That’s a single call, so there’s no timer.
 - **Not every timer is malware.** On a network with hundreds of computers, there are thousands of harmless ones. The list starts with servers that only one computer calls, but a person still has to look at each one.
-- **What counts for RITA.** A line rated Medium or higher. With High or Critical only, it found 7 of 13 and 4 of 13, with 210 and 6,986 lines.
-- **What’s unfair to RITA.** It looks at names, too, and the university’s recordings have none. And a server that at least half of the computers call loses points. In a recording of a single computer, that’s every server.
+- **What counts for RITA.** A line rated Medium or higher counts as an alert. I had planned to count only High or Critical, but RITA lowers everything in a recording of a single computer, so Medium is fairer to it. With High or Critical only, it found 11 of 26, with 210 and 6,986 alerts.
+- **What’s unfair to RITA.** It looks at names, too, and the university’s recordings have none. And a server that at least half of the computers call loses points. In a recording of a single computer, that’s every server. RITA’s many alerts nearly all come from the university network and the lab network. In the other small recordings, it has fewer than this tool, 179 against 206.
 
 ### The rule I took over from RITA
 
@@ -74,7 +74,7 @@ The rules for counting were set before this test, and nothing was changed in the
 
 ### The third test: 13 recordings of a university network
 
-[CTU-13](https://www.stratosphereips.org/datasets-ctu13) is from 2011. On a university network with hundreds of other computers, the Stratosphere Laboratory infected one or more on purpose, and marked every flow. Again, the rules for counting were set first, and nothing was changed afterward. The numbers are the place of the attacker’s server in each tool’s list.
+[CTU-13](https://www.stratosphereips.org/datasets-ctu13) is from 2011. On a university network with hundreds of other computers, the Stratosphere Laboratory infected one or more on purpose, and marked every flow. Again, the rules for counting were set first, and the tool wasn’t changed afterward. RITA ran after this tool, with its own rule for counting set before. The numbers are the place of the attacker’s server in each tool’s list.
 
 | Recording | Hours | Computers | This tool: place, alerts | RITA: place, rating |
 |---|---:|---:|---|---|
