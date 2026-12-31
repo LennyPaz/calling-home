@@ -8,11 +8,27 @@ Malware often calls the attacker’s server on a timer. Security teams call that
 
 ## What it found, and what it missed
 
-I set it up with 8 recordings and then tested it twice, on 34 others. It found 9 of 13 computers that were calling home. The four it missed called only a few times, or at uneven times.
+I set it up with 8 recordings and then tested it on 47 others. [RITA](https://github.com/activecm/rita), a well-known free tool for this job, got the same ones.
 
-Eight of the 13 had real malware on them, and it found five of those. The other five are copies of malware’s traffic, made in a lab. One of the 34 recordings also helped me fix a rule, so take 9 of 13 as a first number, not as a promise.
+| | This tool | RITA |
+|---|---:|---:|
+| 34 recordings, mostly of a single computer: found | 9 of 13 | 10 of 13 |
+| Only those with real malware | 5 of 8 | 5 of 8 |
+| Only those that a lab imitated | 4 of 5 | 5 of 5 |
+| 13 recordings of a whole university network: found | 5 of 13 | 8 of 13 |
+| Alerts in the first 34 | 383 | 1,156 |
+| Alerts on the university network | 3,818 | 62,826 |
 
-Not every timer is malware. In a recording of a lab network, it raised 178 alerts in one day, and only two were the ones I was looking for. So the list starts with servers that only one computer calls. That moved one of the two from place 72 to place 6. The other one hides in DNS traffic, and comes first in the second part of the list, for ports that often run on a timer.
+- **It only sees timers.** Some malware called just a few times, or at uneven times. Some kept one connection open the whole time. That’s a single call, so there’s no timer.
+- **Not every timer is malware.** On a network with hundreds of computers, there are thousands of harmless ones. The list starts with servers that only one computer calls, but a person still has to look at each one.
+- **What counts for RITA.** A line rated Medium or higher. With High or Critical only, it found 7 of 13 and 4 of 13, with 210 and 6,986 lines.
+- **What’s unfair to RITA.** It looks at names, too, and the university’s recordings have none. And a server that at least half of the computers call loses points. In a recording of a single computer, that’s every server.
+
+### The rule I took over from RITA
+
+On a day with BitTorrent, this tool raised 151 alerts, and RITA rated none of those lines. For RITA, a timer has to go on for a good part of the recording. So now an alert needs a timer that covers at least a tenth of the log, or that still runs when the log ends.
+
+I chose that rule with the recordings I already knew. There it cut the alerts on ordinary devices from 171 to 16 and lost nothing. Then I tried it on the university network, which was new. It lost nothing there, either, but it only cut the alerts from 4,049 to 3,818. Most of the timers on a big network do go on for hours.
 
 ### The first test: 12 recordings
 
@@ -20,20 +36,22 @@ Not every timer is malware. In a recording of a lab network, it raised 178 alert
 |---|---:|---:|---:|---:|
 | **Real malware** | | | | |
 | Torii (IoT-23, 21-1) | 23.9 | 1 | 1 | 3 |
-| Muhstik (IoT-23, 3-1) | 36.1 | 1 | 0 | 22 |
+| Muhstik (IoT-23, 3-1) | 36.1 | 1 | 0 | 5 (before the rule 22) |
 | A trojan (IoT-23, 42-1) | 8.4 | 1 | 0 | 2 |
 | Remcos (CTU-SME-11) | 0.1 | 1 | 1 | 0 |
 | **Copies of its traffic, made in a lab** | | | | |
 | Taidoor (Active Countermeasures) | 24 | 1 | 1 | 2 |
 | Numinon (Active Countermeasures) | 24 | 1 | 1 | 1 |
 | ZetaSwitch (Active Countermeasures) | 24 | 1 | 0 | 1 |
-| A lab network (test data of RITA) | 24 | 2 | 2 | 176 |
+| A lab network (test data of RITA) | 24 | 2 | 2 | 175 (before the rule 176) |
 | **Ordinary devices** | | | | |
 | A smart speaker (IoT-23) | 5.5 | 0 | | 3 |
 | A smart door lock (IoT-23) | 1.4 | 0 | | 0 |
 | A Windows 7 computer (CTU-SME-11) | 24 | 0 | | 0 |
 | **Nobody has marked what’s in it** | | | | |
 | 21 minutes of a hacking competition (WRCCDC 2018), a million connections, with `--local` | 0.4 | | | 3,196 |
+
+One of these recordings also helped me fix a rule. The hacking competition isn’t in the comparison with RITA.
 
 ### The second test: 22 recordings
 
@@ -47,28 +65,36 @@ The rules for counting were set before this test, and nothing was changed in the
 | Cridex, five days | 24 each | 1 | 0 | 1 |
 | njRAT | 0.8 | 1 | 1 | 0 |
 | **Ordinary computers** | | | | |
-| Five days | 24 to 28 each | 0 | | 17 |
-| A day with BitTorrent | 24.7 | 0 | | 151 |
+| Five days | 24 to 28 each | 0 | | 13 (before the rule 17) |
+| A day with BitTorrent | 24.7 | 0 | | 0 (before the rule 151) |
 
 - **Trickbot.** Most of the servers in its alerts never answered, or refused the call. What gave it away is that it kept trying, on a timer. The 21 other alerts are for other servers that the same computer called, and the authors mark everything it sends as malicious.
 - **Cridex** called its servers hundreds of times a day, but at uneven times.
-- **Calls from outside.** Some of the ordinary computers can be reached from the internet, and computers out there try them on a timer. These 45 alerts aren’t in the table, because the tool is meant for calls that go out.
+- **Calls from outside.** Some of the ordinary computers can be reached from the internet, and computers out there try them on a timer. These 45 alerts aren’t in the table, because the tool is meant for calls that go out. With `--inside`, it leaves them out by itself.
 
-### Next to RITA, on the same recordings
+### The third test: 13 recordings of a university network
 
-[RITA](https://github.com/activecm/rita) is a well-known free tool for this job. I ran it on the same recordings (version 5.1.3, December 30, 2026). The rules for counting were set before.
+[CTU-13](https://www.stratosphereips.org/datasets-ctu13) is from 2011. On a university network with hundreds of other computers, the Stratosphere Laboratory infected one or more on purpose, and marked every flow. Again, the rules for counting were set first, and nothing was changed afterward. The numbers are the place of the attacker’s server in each tool’s list.
 
-| | This tool | RITA |
-|---|---:|---:|
-| Computers calling home, found | 9 of 13 | 10 of 13 |
-| With real malware | 5 of 8 | 5 of 8, the same five |
-| Imitated in a lab | 4 of 5 | 5 of 5 |
-| Lines for nine recordings of ordinary devices | 171 | 18 |
-| Lines for the lab network’s day | 178 | 977 |
+| Recording | Hours | Computers | This tool: place, alerts | RITA: place, rating |
+|---|---:|---:|---|---|
+| 42, Neris | 6.1 | 393 | 129 of 312 | 2,056, Medium |
+| 43, Neris | 4.2 | 359 | 104 of 245 | 306, High |
+| 44, Rbot | 66.8 | 415 | not in 920: one connection stays open | not rated that high |
+| 45, Rbot | 4.5 | 325 | not in 198: 72 points | not rated that high |
+| 46, Virut | 0.5 | 240 | not in 48: 70 points | 113, Medium |
+| 47, Menti | 2.2 | 331 | not in 105: 74 points | 249, High |
+| 48, Sogou | 0.4 | 284 | not in 46: 19 calls in four minutes | not rated that high |
+| 49, Murlo | 19.5 | 416 | 45 of 665 | 36, Critical |
+| 50, Neris on ten computers | 5.6 | 370 | 145 of 329 | 277, Critical |
+| 51, Rbot on ten computers | 5.1 | 373 | not in 230: one connection stays open | 4,052, Medium |
+| 52, Rbot on three computers | 0.3 | 253 | not in 70: one connection stays open | not rated that high |
+| 53, NSIS.ay on three computers | 1.7 | 284 | not in 64: it waits to be called | not rated that high |
+| 54, Virut | 16.4 | 366 | 156 of 586 | 1,392, Medium |
 
-For RITA I counted what it rates Medium or higher. Only High or Critical would be 7 of 13, with 7 lines for the ordinary devices and 115 for the lab network.
+These recordings are flows made by Argus, not a Zeek log. A flow can hold several tries of the same call, so the numbers can’t be compared with those of the first two tests. For RITA I wrote them as a `conn.log`.
 
-And this is where the attacker’s server stands in each list:
+### Where the attacker’s server stands in the first 34
 
 | Computer | This tool | RITA |
 |---|---|---|
@@ -86,9 +112,7 @@ And this is where the attacker’s server stands in each list:
 | Cridex, five days | not in it | 1 or 2, but only Low or not rated |
 | njRAT | 1 | 1, Medium |
 
-- **What RITA does better.** 151 of my 171 alerts come from one day with BitTorrent, and RITA rated none of those lines. It wants a timer to run for a good part of the recording. My tool only gives 15 points for that. RITA also looks for connections that stay open and for tunnels in DNS.
-- **What’s unfair to RITA.** It’s made for whole networks. A server that at least half of the computers call loses points, and in a recording of a single computer, that’s every server. And 7 of the first 12 recordings come from the same two collections as 7 of the 8 that I set my tool up with.
-- **How I ran it.** With its default settings and every log that a recording has. Its online list of bad addresses was off. The six ordinary computers of the second test have public addresses, so I told RITA that their network is the inside one. I left the hacking competition out, because nobody has marked what’s in it.
+I ran RITA 5.1.3 on December 30, 2026, with its default settings and every log that a recording has. Its online list of bad addresses was off, and I told it which network is the inside one.
 
 ## Try it
 
@@ -122,8 +146,9 @@ It reads the `conn.log` of [Zeek](https://zeek.org/), a free program that record
 
 You can add:
 
-- `--all` to see what got too few points for an alert
+- `--all` to see what isn’t an alert
 - `--local` to include addresses that aren’t on the internet
+- `--inside 198.51.100.0/24` to name your own network, if it has public addresses. Then only calls from inside to outside count
 - `--known known_good.example.txt` to list the servers you know separately, with your note
 - `--json` to get JSON
 
@@ -142,7 +167,7 @@ It sorts the calls by computer, server and port, and measures the pauses between
 
 If the pauses repeat in rounds of up to six calls, and there are at least ten rounds, it measures from round to round.
 
-From 75 points on, it raises an alert. Servers that only one computer calls come first.
+An alert needs 75 points, and a timer that covers at least a tenth of the log or still runs when the log ends. Servers that only one computer calls come first.
 
 ### How random may the pauses be?
 
@@ -168,7 +193,7 @@ GitHub runs them after every change, on Python 3.8 and 3.15. It also runs the Wi
 
 ## Where the recordings come from
 
-The tests use [IoT-23](https://www.stratosphereips.org/datasets-iot23), CTU-SME-11 and the security data sets for testing by the Stratosphere Laboratory, recordings by Active Countermeasures, the test data of [RITA](https://github.com/activecm/rita), and WRCCDC 2018. None of them is stored here.
+The tests use [IoT-23](https://www.stratosphereips.org/datasets-iot23), CTU-SME-11, [CTU-13](https://www.stratosphereips.org/datasets-ctu13) and the security data sets for testing by the Stratosphere Laboratory, recordings by Active Countermeasures, the test data of [RITA](https://github.com/activecm/rita), and WRCCDC 2018. None of them is stored here.
 
 `example.csv` is made from the [IoT-23](https://www.stratosphereips.org/datasets-iot23) and CTU-SME-11 data sets of the Stratosphere Laboratory, Czech Technical University in Prague ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). I cut out an hour for each computer and replaced the addresses.
 

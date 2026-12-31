@@ -21,7 +21,7 @@ from collections import defaultdict
 from datetime import datetime
 from statistics import median
 
-# I picked these numbers with 8 recordings and then tried them on 12 others.
+# I picked these numbers with 8 recordings and then tested them on others. MIN_SHARE came later (see README.md).
 MIN_CONNECTIONS = 10   # fewer than this and a pattern can be luck
 MIN_SECONDS = 120      # shorter than this is only a burst
 CLOSE = 0.15           # a gap "fits" if it is within 15% of a whole multiple of the usual gap
