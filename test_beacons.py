@@ -60,6 +60,14 @@ class Scoring(unittest.TestCase):
             gaps.append(gap)
         self.assertTrue(beacons.find_beacons(rows_from_gaps(gaps))[0]["alert"])
 
+    def test_very_random_pauses_hide_from_it(self):
+        # The limit that the README names: up to 20% always gets an alert, 50% never does.
+        rng = random.Random(3)
+        for share, alert in ((0.2, True), (0.5, False)):
+            for _ in range(20):
+                gaps = [60 * rng.uniform(1 - share, 1 + share) for _ in range(1440)]
+                self.assertEqual(beacons.find_beacons(rows_from_gaps(gaps))[0]["alert"], alert)
+
     def test_retry_pattern_is_found_as_a_cycle(self):
         # What the Hakai sample did: 7, 9, 17, 48 seconds, again and again.
         result = beacons.find_beacons(rows_from_gaps([7.2, 8.6, 16.6, 47.7] * 30))[0]

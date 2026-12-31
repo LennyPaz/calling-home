@@ -108,6 +108,19 @@ If the pauses repeat in rounds of up to six calls, and there are at least ten ro
 
 From 75 points on, it raises an alert. Servers that only one computer calls come first.
 
+### How random may the pauses be?
+
+Some malware changes its pauses at random, to hide. I made up logs of a whole day with a call about every minute, 200 for each field of this table. The numbers say how often the tool raised an alert:
+
+| Pauses up to this much longer or shorter | 10% | 20% | 30% | 40% | 50% |
+|---|---:|---:|---:|---:|---:|
+| Every call of the same size | 200 | 200 | 200 | 0 | 0 |
+| Calls of different sizes | 200 | 200 | 0 | 0 | 0 |
+
+The recordings from the lab are similar. Taidoor’s pauses change by up to 35%, and the tool found it. ZetaSwitch and the slow part of Numinon change by up to 50%, and both got too few points.
+
+A connection that stays open is a single call. It has no timer, so the tool can’t see it.
+
 ## Tests
 
 ```
