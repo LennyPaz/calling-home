@@ -60,6 +60,23 @@ class Scoring(unittest.TestCase):
             gaps.append(gap)
         self.assertTrue(beacons.find_beacons(rows_from_gaps(gaps))[0]["alert"])
 
+    def test_a_burst_is_no_alert_but_a_timer_that_still_runs_is(self):
+        burst = rows_from_gaps([30] * 20)                          # ten minutes
+        day = 86400
+        ended = beacons.find_beacons(pad(burst, day))[0]           # early in a log of a whole day
+        self.assertGreaterEqual(ended["score"], beacons.ALERT_SCORE)
+        self.assertFalse(ended["alert"])
+        self.assertIn("stopped long before the log ends", ended["why"])
+        before = [(burst[0][0] - day, "10.0.0.99", "5.6.7.9", 80, 1)]
+        running = beacons.find_beacons(before + burst)[0]          # the same ten minutes at its very end
+        self.assertEqual(running["score"], ended["score"])
+        self.assertTrue(running["alert"])
+
+    def test_a_tenth_of_the_log_is_long_enough(self):
+        timer = rows_from_gaps([60] * 144)                         # 8,640 seconds, a tenth of a day
+        self.assertTrue(beacons.find_beacons(pad(timer, 86400))[0]["alert"])
+        self.assertFalse(beacons.find_beacons(pad(timer, 86500))[0]["alert"])
+
     def test_very_random_pauses_hide_from_it(self):
         # The limit that the README names: up to 20% always gets an alert, 50% never does.
         rng = random.Random(3)
@@ -223,10 +240,22 @@ class Program(Files):
             f.write(packed[:10] + packed[11:])
         for options, word in ((["no-such-file.log"], "no-such-file.log"), ([useless], "single line"), ([damaged], ""),
                               ([useless, "--json"], "single line"), ([log, "--known", ""], "can't read ''"),
-                              ([log, "--known", self.write("1.2.3.4,x", ".txt")], "line 1")):
+                              ([log, "--known", self.write("1.2.3.4,x", ".txt")], "line 1"),
+                              ([log, "--inside", "1.1.1"], "isn't a network")):
             with self.assertRaises(SystemExit) as stop:
                 self.run_it(*options)
             self.assertIn(word, str(stop.exception))
+
+    def test_only_calls_from_inside_to_outside_count(self):
+        rows = rows_from_gaps([60] * 30, source="1.1.1.7", destination="8.8.4.4")        # out
+        rows += rows_from_gaps([60] * 30, source="1.1.1.7", destination="1.1.1.9")       # inside the network
+        rows += rows_from_gaps([60] * 30, source="9.9.9.9", destination="1.1.1.7")       # in
+        path = self.write("time,source,destination,port,bytes\n" + "".join(f"{t},{a},{b},{p},{n}\n" for t, a, b, p, n in rows), ".csv")
+        def pairs(*options):
+            return sorted((r["computer"], r["destination"]) for r in json.loads(self.run_it(path, "--json", *options)))
+        self.assertEqual(pairs("--inside", "1.1.1.0/24"), [("1.1.1.7", "8.8.4.4")])
+        self.assertEqual(pairs("--inside", "1.1.1.0/24", "--local"), [("1.1.1.7", "1.1.1.9"), ("1.1.1.7", "8.8.4.4")])
+        self.assertEqual(len(pairs()), 3)        # without --inside, all of these are addresses on the internet
 
     def test_an_empty_log_is_not_a_problem(self):
         self.assertEqual(json.loads(self.run_it(self.write("", ".log"), "--json")), [])

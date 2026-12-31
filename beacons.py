@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """beacons.py: list computers that call the same address on a timer.
 
-Usage:  python3 beacons.py conn.log [--all] [--local] [--known FILE] [--json]
+Usage:  python3 beacons.py conn.log [--all] [--local] [--inside NETWORK] [--known FILE] [--json]
 
 Reads a Zeek conn.log (tab separated or JSON lines) or a CSV with the columns
 time, source, destination, port and bytes. Both can be packed as .gz.
@@ -25,7 +25,8 @@ from statistics import median
 MIN_CONNECTIONS = 10   # fewer than this and a pattern can be luck
 MIN_SECONDS = 120      # shorter than this is only a burst
 CLOSE = 0.15           # a gap "fits" if it is within 15% of a whole multiple of the usual gap
-ALERT_SCORE = 75       # groups with this score or more are listed as alerts
+ALERT_SCORE = 75       # an alert needs this score or more
+MIN_SHARE = 0.10       # and a timer that covers this much of the log, or still runs when the log ends
 MAX_CYCLE = 6          # longest repeating pattern of gaps I test
 REPEATS = 0.1          # gaps repeat if they change by under 10% of the usual gap
 W_EVEN, W_FIT, W_SIZE, W_LONG = 0.35, 0.35, 0.15, 0.15   # weights of the four parts
@@ -141,6 +142,17 @@ def is_local(address):
         return False
 
 
+def is_inside(address, networks):
+    """True for an address of the own network: a local one, or one in the networks named with --inside."""
+    if is_local(address):
+        return True
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return False
+    return any(ip in network for network in networks)
+
+
 def evenness(times, k):
     """Look at the step from each connection to the k-th one after it.
     Returns (evenness from 0 to 1, the usual step in seconds, all steps)."""
@@ -209,9 +221,10 @@ def score_group(times, sizes, log_seconds):
             "lasting": round(lasting, 2), "sizes": say_sizes(sizes, same_size)}
 
 
-def find_beacons(rows, include_local=False, known=None, caller="computer"):
+def find_beacons(rows, include_local=False, known=None, caller="computer", inside=()):
     """Group the rows by (computer, destination, port) and score every group.
-    caller: what the sources in the log are. On one Windows PC they are programs."""
+    caller: what the sources in the log are. On one Windows PC they are programs.
+    inside: the own networks, if they have public addresses. Then only calls from them count."""
     known = known or {}
     groups = defaultdict(lambda: ([], []))
     callers = defaultdict(set)              # destination -> computers that talk to it
@@ -221,18 +234,28 @@ def find_beacons(rows, include_local=False, known=None, caller="computer"):
         sizes.append(size)
         callers[destination].add(source)
     all_times = [r[0] for r in rows]
-    log_seconds = max(all_times) - min(all_times) if rows else 0
+    log_end = max(all_times, default=0)
+    log_seconds = log_end - min(all_times, default=0)
     results = []
     for (source, destination, port), (times, sizes) in groups.items():
-        if is_local(destination) and not include_local:
+        if len(times) < MIN_CONNECTIONS:
             continue
+        if is_inside(destination, inside) and not include_local:
+            continue
+        if inside and not is_inside(source, inside):
+            continue                                # a call from outside
         result = score_group(times, sizes, log_seconds)
         if result is None:
             continue
+        # A burst can be as even as a timer. Malware's timer goes on. So it has to cover
+        # a tenth of the log, or still run when the log ends: then it may have just begun.
+        still_runs = log_end - max(times) <= 2 * result["every_seconds"]
+        goes_on = still_runs or max(times) - min(times) >= MIN_SHARE * log_seconds
         note = known.get((destination, port)) or known.get((destination, None)) \
             or KNOWN_PORTS.get(port, "")
         result.update(computer=source, destination=destination, port=port, known=note,
-                      computers=len(callers[destination]), alert=result["score"] >= ALERT_SCORE)
+                      computers=len(callers[destination]), goes_on=goes_on,
+                      alert=result["score"] >= ALERT_SCORE and goes_on)
         result["why"] = why(result, caller)
         results.append(result)
     # Rare destinations first: an address only one computer calls is more
@@ -268,6 +291,8 @@ def why(r, caller="computer"):
     calls = f"{r['connections']} connections" + (f" in rounds of {r['cycle']}" if r["cycle"] > 1 else "")
     who = f"Only this {caller} calls it." if r["computers"] == 1 else f"{r['computers']} {caller}s call it."
     known = f" Known: {r['known']}." if r["known"] else ""
+    if r["score"] >= ALERT_SCORE and not r["goes_on"]:
+        known += " No alert, because it stopped long before the log ends."
     return (f"{calls}, usual {what} {say_time(r['every_seconds'])} ({r['fit']:.0%} of the {what}s fit). "
             f"{r['sizes'].capitalize()}. Seen for {say_time(r['lasts_seconds'])}. {who}{known}")
 
@@ -282,11 +307,19 @@ def print_list(title, results):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="List computers that call the same address on a timer.")
     parser.add_argument("log", help="a Zeek conn.log (tab separated or JSON) or a CSV, also as .gz")
-    parser.add_argument("--all", action="store_true", help="also list what got too few points for an alert")
+    parser.add_argument("--all", action="store_true", help="also list what isn't an alert")
     parser.add_argument("--local", action="store_true", help="include addresses that aren't on the internet")
+    parser.add_argument("--inside", metavar="NETWORK", action="append", default=[],
+                        help="your own network, if it has public addresses, like 198.51.100.0/24")
     parser.add_argument("--known", metavar="FILE", help="addresses you know: destination,port,note")
     parser.add_argument("--json", action="store_true", help="print JSON instead")
     args = parser.parse_args(argv)
+    inside = []
+    for network in args.inside:
+        try:
+            inside.append(ipaddress.ip_network(network, strict=False))
+        except ValueError:
+            sys.exit(f"beacons.py: {network!r} isn't a network. Write it like 198.51.100.0/24.")
     try:
         rows, broken = read_log(args.log)
         known = read_known(args.known) if args.known is not None else None
@@ -302,7 +335,7 @@ def main(argv=None):
                  " with time,source,destination,port,bytes.")
     if broken:
         print(f"beacons.py: left out {broken} broken line{'s' * (broken > 1)}.", file=sys.stderr)
-    results = find_beacons(rows, args.local, known)
+    results = find_beacons(rows, args.local, known, inside=inside)
     alerts = [r for r in results if r["alert"]]
     if args.json:
         json.dump(results if args.all else alerts, sys.stdout, indent=1)
@@ -311,7 +344,7 @@ def main(argv=None):
     print_list("On a timer", [r for r in alerts if not r["known"]])
     print_list("On a timer, but a known port or server", [r for r in alerts if r["known"]])
     if args.all:
-        print_list("Too few points for an alert", [r for r in results if not r["alert"]])
+        print_list("No alert", [r for r in results if not r["alert"]])
 
 
 if __name__ == "__main__":
