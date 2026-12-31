@@ -54,6 +54,42 @@ The rules for counting were set before this test, and nothing was changed in the
 - **Cridex** called its servers hundreds of times a day, but at uneven times.
 - **Calls from outside.** Some of the ordinary computers can be reached from the internet, and computers out there try them on a timer. These 45 alerts aren’t in the table, because the tool is meant for calls that go out.
 
+### Next to RITA, on the same recordings
+
+[RITA](https://github.com/activecm/rita) is a well-known free tool for this job. I ran it on the same recordings (version 5.1.3, December 30, 2026). The rules for counting were set before.
+
+| | This tool | RITA |
+|---|---:|---:|
+| Computers calling home, found | 9 of 13 | 10 of 13 |
+| With real malware | 5 of 8 | 5 of 8, the same five |
+| Imitated in a lab | 4 of 5 | 5 of 5 |
+| Lines for nine recordings of ordinary devices | 171 | 18 |
+| Lines for the lab network’s day | 178 | 977 |
+
+For RITA I counted what it rates Medium or higher. Only High or Critical would be 7 of 13, with 7 lines for the ordinary devices and 115 for the lab network.
+
+And this is where the attacker’s server stands in each list:
+
+| Computer | This tool | RITA |
+|---|---|---|
+| Torii | 1 | 1, High, for a connection that stays open |
+| Muhstik | not in it | not in it |
+| A trojan | not in it | not rated |
+| Remcos | 1 | 1, High |
+| Taidoor | 3 | 2, Medium |
+| Numinon | 2 | 2, Medium |
+| ZetaSwitch | not in it | 2, High |
+| Lab network, the timer | 6 | 8, High |
+| Lab network, the DNS tunnel | 1 in the second part | 1, Critical |
+| Dridex, five days | 1 every day | 1 every day, High |
+| Trickbot, five days | 2 to 9 | 3 to 7, High |
+| Cridex, five days | not in it | 1 or 2, but only Low or not rated |
+| njRAT | 1 | 1, Medium |
+
+- **What RITA does better.** 151 of my 171 alerts come from one day with BitTorrent, and RITA rated none of those lines. It wants a timer to run for a good part of the recording. My tool only gives 15 points for that. RITA also looks for connections that stay open and for tunnels in DNS.
+- **What’s unfair to RITA.** It’s made for whole networks. A server that at least half of the computers call loses points, and in a recording of a single computer, that’s every server. And 7 of the first 12 recordings come from the same two collections as 7 of the 8 that I set my tool up with.
+- **How I ran it.** With its default settings and every log that a recording has. Its online list of bad addresses was off. The six ordinary computers of the second test have public addresses, so I told RITA that their network is the inside one. I left the hacking competition out, because nobody has marked what’s in it.
+
 ## Try it
 
 You need Python 3.8 or newer, and nothing else.
