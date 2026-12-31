@@ -8,7 +8,7 @@ Malware often calls the attacker’s server on a timer. Security teams call that
 
 ## What it found, and what it missed
 
-I set it up with 8 recordings and then tested it on 47 others. [RITA](https://github.com/activecm/rita), a well-known free tool for this job, got the same ones.
+I set it up with 8 recordings and then tested it on 47 others. I also ran [RITA](https://github.com/activecm/rita), a well-known free tool for this job, on the same ones.
 
 | | This tool | RITA |
 |---|---:|---:|
@@ -19,14 +19,14 @@ I set it up with 8 recordings and then tested it on 47 others. [RITA](https://gi
 | Alerts in the small recordings, without the hacking competition | 383 | 1,156 |
 | Alerts on the university network | 3,818 | 62,826 |
 
-- **It only sees timers.** Some malware called just a few times, or at uneven times. Some kept one connection open the whole time. That’s a single call, so there’s no timer.
+- **It only sees timers.** Some malware called just a few times, or at uneven times. Some kept one connection open the whole time, and the tool can’t see a timer inside a connection.
 - **Not every timer is malware.** On a network with hundreds of computers, there are thousands of harmless ones. The list starts with servers that only one computer calls, but a person still has to look at each one.
 - **What counts for RITA.** A line rated Medium or higher counts as an alert. I had planned to count only High or Critical, but RITA lowers everything in a recording of a single computer, so Medium is fairer to it. With High or Critical only, it found 11 of 26, with 210 and 6,986 alerts.
-- **What’s unfair to RITA.** It looks at names, too, and the university’s recordings have none. And a server that at least half of the computers call loses points. In a recording of a single computer, that’s every server. RITA’s many alerts nearly all come from the university network and the lab network. In the other small recordings, it has fewer than this tool, 179 against 206.
+- **What’s unfair to RITA.** It looks at names, too, and I only had flow records of the university network, which have none. It also rates other things, like connections that stay open, so not every line is about a timer. And a server that at least half of the computers call loses points. In a recording of a single computer, that’s every server. RITA’s many alerts nearly all come from the university network and the lab network. In the other small recordings, it has fewer than this tool, 179 against 206.
 
 ### The rule I took over from RITA
 
-On a day with BitTorrent, this tool raised 151 alerts, and RITA rated none of those lines. For RITA, a timer has to go on for a good part of the recording. So now an alert needs a timer that covers at least a tenth of the log, or that still runs when the log ends.
+On a day with BitTorrent, this tool raised 151 alerts, and RITA rated none of those lines. RITA gives fewer points to a timer that soon stops. So now an alert needs a timer that covers at least a tenth of the log, or that still runs when the log ends.
 
 I chose that rule with the recordings I already knew. There it cut the alerts on ordinary devices from 171 to 16 and lost nothing. Then I tried it on the university network, which was new. It lost nothing there, either, but it only cut the alerts from 4,049 to 3,818. Most of the timers on a big network do go on for hours.
 
