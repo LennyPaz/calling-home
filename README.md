@@ -8,13 +8,13 @@ Malware often calls the attacker’s server on a timer. Security teams call that
 
 ## What it found, and what it missed
 
-I set it up with 8 recordings and then tested it on 47 others. I also ran [RITA](https://github.com/activecm/rita), a well-known free tool for this job, on the same ones.
+I set it up with 8 recordings and then tested it on 47 others. On 46 of those, I compared it with [RITA](https://github.com/activecm/rita), a well-known free tool for this job.
 
 | | This tool | RITA |
 |---|---:|---:|
 | Real malware, in 34 small recordings: found | 5 of 8 | 5 of 8 |
 | Malware that a lab imitated, in the same ones: found | 4 of 5 | 5 of 5 |
-| Real malware, in 13 recordings of a university network: found | 5 of 13 | 8 of 13 |
+| Real malware, in 13 recordings of a Czech university’s network: found | 5 of 13 | 8 of 13 |
 | **Together** | **14 of 26** | **18 of 26** |
 | Alerts in the small recordings, without the hacking competition | 383 | 1,156 |
 | Alerts on the university network | 3,818 | 62,826 |
@@ -72,9 +72,9 @@ The rules for counting were set before this test, and nothing was changed in the
 - **Cridex** called its servers hundreds of times a day, but at uneven times.
 - **Calls from outside.** Some of the ordinary computers can be reached from the internet, and computers out there try them on a timer. These 45 alerts aren’t in the table, because the tool is meant for calls that go out. With `--inside`, it leaves them out by itself.
 
-### The third test: 13 recordings of a university network
+### The third test: 13 recordings of a Czech university’s network
 
-[CTU-13](https://www.stratosphereips.org/datasets-ctu13) is from 2011. On a university network with hundreds of other computers, the Stratosphere Laboratory infected one or more on purpose, and marked every flow. Again, the rules for counting were set first, and the tool wasn’t changed afterward. RITA ran after this tool, with its own rule for counting set before. The numbers are the place of the attacker’s server in each tool’s list.
+[CTU-13](https://www.stratosphereips.org/datasets-ctu13) is from 2011. On a Czech university’s network with hundreds of other computers, the Stratosphere Laboratory infected one or more on purpose, and marked every flow. Again, the rules for counting were set first, and the tool wasn’t changed afterward. RITA ran after this tool, with its own rule for counting set before. The numbers are the place of the attacker’s server in each tool’s list.
 
 | Recording | Hours | Computers | This tool: place, alerts | RITA: place, rating |
 |---|---:|---:|---|---|
